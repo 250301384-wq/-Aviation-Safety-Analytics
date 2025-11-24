@@ -59,6 +59,37 @@ st.markdown("""
         margin: 10px 0;
         border-left: 4px solid #1f77b4;
     }
+    .github-link {
+        word-break: break-all;
+        font-size: 0.9rem;
+    }
+    .nav-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 15px;
+        border-radius: 10px;
+        margin: 10px 0;
+    }
+    .nav-title {
+        font-size: 1.2rem;
+        font-weight: bold;
+        margin-bottom: 10px;
+        text-align: center;
+    }
+    .manufacturer-section {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        padding: 15px;
+        border-radius: 10px;
+        margin: 10px 0;
+    }
+    .facilities-section {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: white;
+        padding: 15px;
+        border-radius: 10px;
+        margin: 10px 0;
+    }
     /* 清洁透明背景 */
     .stApp {
         background-color: white;
@@ -93,12 +124,12 @@ def main():
     # 加载WUT图片
     wut_logo = load_image("WUT.jpg")
     if wut_logo:
-        st.sidebar.image(wut_logo, use_column_width=True, caption="Wuhan University of Technology")
+        st.sidebar.image(wut_logo, use_container_width=True, caption="Wuhan University of Technology")
     
     # 加载EFREI图片
     efrei_logo = load_image("EFREI.jpg")
     if efrei_logo:
-        st.sidebar.image(efrei_logo, use_column_width=True, caption="EFREI Paris")
+        st.sidebar.image(efrei_logo, use_container_width=True, caption="EFREI Paris")
     
     st.sidebar.markdown('</div>', unsafe_allow_html=True)
     
@@ -110,13 +141,21 @@ def main():
     # GitHub URL
     st.sidebar.markdown('<div class="info-section">', unsafe_allow_html=True)
     st.sidebar.markdown("**🌐 GitHub Repository:**")
-    st.sidebar.markdown("[Aviation-Safety-Analytics](https://github.com/your-username/Aviation-Safety-Analytics)")
+    st.sidebar.markdown('<div class="github-link">', unsafe_allow_html=True)
+    st.sidebar.markdown("[https://github.com/250301384-wq/-Aviation-Safety-Analytics](https://github.com/250301384-wq/-Aviation-Safety-Analytics)")
+    st.sidebar.markdown('</div>', unsafe_allow_html=True)
     st.sidebar.markdown('</div>', unsafe_allow_html=True)
     
     # 课程信息
     st.sidebar.markdown('<div class="info-section">', unsafe_allow_html=True)
     st.sidebar.markdown("**📚 Course:**")
     st.sidebar.markdown("Data Visualization")
+    st.sidebar.markdown('</div>', unsafe_allow_html=True)
+    
+    # 教授信息
+    st.sidebar.markdown('<div class="info-section">', unsafe_allow_html=True)
+    st.sidebar.markdown("**👨‍🏫 Professor:**")
+    st.sidebar.markdown("Prof: Mano Mathew")
     st.sidebar.markdown('</div>', unsafe_allow_html=True)
     
     # 学生信息
@@ -130,7 +169,6 @@ def main():
     # 数据质量检查状态
     st.sidebar.markdown("### ✅ Data Quality Status")
     
-    # 模拟数据质量检查结果
     try:
         from utils.io import load_data, validate_data_quality
         df = load_data()
@@ -156,20 +194,46 @@ def main():
     
     st.sidebar.markdown("---")
     
-    # 导航菜单
-    st.sidebar.markdown("### ✈️ Navigation Menu")
+    # 导航菜单 - 按照图片中的结构但保留所有四个部分
+    st.sidebar.markdown('<div class="nav-section">', unsafe_allow_html=True)
+    st.sidebar.markdown('<div class="nav-title">✈️ Navigation</div>', unsafe_allow_html=True)
+    
+    # 主要导航选项 - 保留所有四个部分
     section = st.sidebar.radio(
-        "Select Analysis Module:",
-        ["Introduction", "Data Overview", "Deep Analysis", "Conclusions"],
+        "Main Sections:",
+        ["Introduction", "Overview", "Deep Dives", "Conclusions"],
         label_visibility="collapsed"
     )
-
-    # 页面路由
+    
+    st.sidebar.markdown('</div>', unsafe_allow_html=True)
+    
+    # 制造商部分
+    st.sidebar.markdown('<div class="manufacturer-section">', unsafe_allow_html=True)
+    st.sidebar.markdown("### 🏭 Manufacturers")
+    manufacturers = ["All Manufacturers", "Boeing", "Airbus", "Douglas", "McDonnell Douglas"]
+    selected_manufacturer = st.sidebar.selectbox(
+        "Select Manufacturer:",
+        manufacturers,
+        label_visibility="collapsed"
+    )
+    st.sidebar.markdown('</div>', unsafe_allow_html=True)
+    
+    # 国家设施部分
+    st.sidebar.markdown('<div class="facilities-section">', unsafe_allow_html=True)
+    st.sidebar.markdown("### 🌍 Facilities by Country")
+    st.sidebar.markdown("""
+    <div style='font-size: 0.9rem;'>
+    View country-wise facility distribution and accident patterns in the Overview section.
+    </div>
+    """, unsafe_allow_html=True)
+    st.sidebar.markdown('</div>', unsafe_allow_html=True)
+    
+    # 页面路由 - 保留所有四个部分
     if section == "Introduction":
         intro_show()
-    elif section == "Data Overview":
+    elif section == "Overview":
         overview_show()
-    elif section == "Deep Analysis":
+    elif section == "Deep Dives":
         deep_dives_show()
     elif section == "Conclusions":
         conclusions_show()
@@ -180,7 +244,8 @@ def main():
     <div style='text-align: center; color: #666; font-size: 0.8rem;'>
         <strong>Aviation Safety Analytics Platform</strong><br>
         v1.0 | Data: 1908-2009<br>
-        Developed for Data Visualization Course
+        Developed for Data Visualization Course<br>
+        Student: Weixia Zhang | Professor: Mano Mathew
     </div>
     """, unsafe_allow_html=True)
 
