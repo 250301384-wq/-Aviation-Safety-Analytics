@@ -181,6 +181,121 @@ def validate_data_quality(df):
     actual_years = set(df['year'])
     missing_years = expected_years - actual_years
     if missing_years:
-        issues.append(f"Missing years: {sorted(missing_years)}")
+        issues.append(f"Missing years: {len(missing_years)}")
     
-    return issues if issues else ["All data quality checks passed"]
+    # Check data consistency
+    if len(df) < 100:
+        issues.append(f"Insufficient data: only {len(df)} years")
+    
+    # Check for extreme outliers
+    crashes_mean = df['crashes'].mean()
+    crashes_std = df['crashes'].std()
+    extreme_outliers = df[df['crashes'] > crashes_mean + 3 * crashes_std]
+    if len(extreme_outliers) > 0:
+        issues.append(f"Found {len(extreme_outliers)} extreme outliers in crash data")
+    
+    # Add positive checks if no issues found
+    if not issues:
+        issues = ["All data quality checks passed"]
+    
+    return issues
+
+def get_data_statistics(df):
+    """Get comprehensive data statistics for display"""
+    if df is None:
+        return {}
+    
+    return {
+        "time_period": f"{df['year'].min()}-{df['year'].max()}",
+        "total_years": len(df),
+        "total_crashes": df['crashes'].sum(),
+        "total_fatalities": df['fatalities'].sum(),
+        "avg_crashes_per_year": round(df['crashes'].mean(), 2),
+        "avg_fatalities_per_year": round(df['fatalities'].mean(), 2),
+        "peak_crash_year": df.loc[df['crashes'].idxmax(), 'year'],
+        "safest_year": df.loc[df['crashes'].idxmin(), 'year'],
+        "crash_rate_improvement": round(
+            ((df['crash_rate_per_k_flights'].iloc[0] - df['crash_rate_per_k_flights'].iloc[-1]) / 
+             df['crash_rate_per_k_flights'].iloc[0] * 100), 2
+        )
+    }
+
+def export_analysis_data(df, analysis_type="full"):
+    """Export analysis data for download"""
+    if analysis_type == "full":
+        return df
+    elif analysis_type == "summary":
+        return df[['year', 'crashes', 'fatalities', 'flights_thousands', 'crash_rate_per_k_flights']]
+    elif analysis_type == "trends":
+        trend_data = df.copy()
+        trend_data['decade'] = (trend_data['year'] // 10) * 10
+        return trend_data.groupby('decade').agg({
+            'crashes': 'mean',
+            'fatalities': 'mean',
+            'flights_thousands': 'mean',
+            'crash_rate_per_k_flights': 'mean'
+        }).reset_index()
+    
+    return df
+
+def check_data_availability():
+    """Check if data files are available and valid"""
+    data_dir = Path("data")
+    available_files = []
+    
+    if data_dir.exists():
+        for file_format in ['csv', 'parquet', 'json']:
+            file_path = data_dir / f"aviation_safety_processed.{file_format}"
+            if file_path.exists():
+                file_size = file_path.stat().st_size / 1024  # Size in KB
+                available_files.append({
+                    'format': file_format,
+                    'path': str(file_path),
+                    'size_kb': round(file_size, 2),
+                    'exists': True
+                })
+            else:
+                available_files.append({
+                    'format': file_format,
+                    'path': str(file_path),
+                    'size_kb': 0,
+                    'exists': False
+                })
+    else:
+        available_files = [{'format': 'none', 'path': 'data directory not found', 'size_kb': 0, 'exists': False}]
+    
+    return available_files
+
+def get_data_quality_report(df):
+    """Generate comprehensive data quality report"""
+    if df is None:
+        return {"status": "error", "message": "No data available"}
+    
+    quality_checks = validate_data_quality(df)
+    statistics = get_data_statistics(df)
+    availability = check_data_availability()
+    
+    report = {
+        "status": "passed" if "All data quality checks passed" in quality_checks else "issues",
+        "quality_checks": quality_checks,
+        "statistics": statistics,
+        "availability": availability,
+        "timestamp": pd.Timestamp.now().strftime("%Y-%m-%d %H:%M:%S")
+    }
+    
+    return report
+
+def backup_current_data(df):
+    """Create a backup of current data"""
+    try:
+        data_dir = Path("data")
+        backup_dir = data_dir / "backups"
+        backup_dir.mkdir(exist_ok=True)
+        
+        timestamp = pd.Timestamp.now().strftime("%Y%m%d_%H%M%S")
+        backup_path = backup_dir / f"backup_{timestamp}.csv"
+        
+        df.to_csv(backup_path, index=False)
+        return True, f"Backup created: {backup_path.name}"
+    except Exception as e:
+        return False, f"Backup failed: {e}"
